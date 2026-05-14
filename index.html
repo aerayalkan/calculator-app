@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Hesap Makinesi | Ahmet Eray Alkan</title>
+    <meta name="description" content="Modern, şık ve kullanıcı dostu hesap makinesi. Temel ve bilimsel hesaplamalar.">
+    <meta name="author" content="Ahmet Eray Alkan">
+    <meta name="keywords" content="hesap makinesi, calculator, matematik, ahmet eray alkan">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Modern Hesap Makinesi">
+    <meta property="og:description" content="Modern ve kullanıcı dostu hesap makinesi uygulaması">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://aerayalkan.github.io/calculator-app/">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd6;
+            --secondary: #764ba2;
+            --danger: #ff6b6b;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f8f9fa;
+            --shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .app-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .display {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            padding: 30px 25px;
+            text-align: right;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .history {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95rem;
+            min-height: 25px;
+            word-wrap: break-word;
+            margin-bottom: 8px;
+        }
+
+        .current {
+            color: white;
+            font-size: 3rem;
+            font-weight: 300;
+            word-wrap: break-word;
+            line-height: 1.1;
+            transition: font-size 0.2s ease;
+        }
+
+        .current.small {
+            font-size: 2rem;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: var(--light);
+            padding: 8px;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #e8e8e8;
+            padding: 1px;
+        }
+
+        .scientific-buttons {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #e8e8e8;
+            padding: 1px 1px 0 1px;
+        }
+
+        .scientific-buttons.show {
+            display: grid;
+        }
+
+        button {
+            border: none;
+            padding: 20px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            background: white;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            background: #f5f5f5;
+        }
+
+        button:active {
+            background: #ebebeb;
+            transform: scale(0.98);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.5s ease;
+        }
+
+        button:active::after {
+            transform: translate(-50%, -50%) scale(40);
+        }
+
+        .operator {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            font-size: 1.4rem;
+        }
+
+        .operator:hover {
+            opacity: 0.9;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .equals {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .equals:hover {
+            opacity: 0.9;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .clear {
+            background: var(--danger);
+            color: white;
+        }
+
+        .clear:hover {
+            background: #ff5252;
+        }
+
+        .delete {
+            background: var(--warning);
+            color: white;
+        }
+
+        .delete:hover {
+            background: #e69500;
+        }
+
+        .scientific {
+            background: #f0f0f0;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 18px;
+            background: var(--light);
+            color: #666;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 400px) {
+            .calculator {
+                border-radius: 0;
+            }
+            button {
+                padding: 18px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>🧮 Modern Hesap Makinesi</h1>
+        <p>Temel ve bilimsel hesaplamalar</p>
+    </div>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="current" id="current">0</div>
+        </div>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="setMode('basic')">Temel</button>
+            <button class="mode-btn" onclick="setMode('scientific')">Bilimsel</button>
+        </div>
+
+        <div class="scientific-buttons" id="scientificButtons">
+            <button class="scientific" onclick="scientific('sin')">sin</button>
+            <button class="scientific" onclick="scientific('cos')">cos</button>
+            <button class="scientific" onclick="scientific('tan')">tan</button>
+            <button class="scientific" onclick="scientific('sqrt')">√</button>
+            <button class="scientific" onclick="scientific('pow2')">x²</button>
+            <button class="scientific" onclick="scientific('pow3')">x³</button>
+            <button class="scientific" onclick="scientific('log')">log</button>
+            <button class="scientific" onclick="scientific('ln')">ln</button>
+            <button class="scientific" onclick="appendValue('(')">(</button>
+            <button class="scientific" onclick="appendValue(')')">)</button>
+            <button class="scientific" onclick="appendValue('3.14159')">π</button>
+            <button class="scientific" onclick="appendValue('2.71828')">e</button>
+        </div>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="delete" onclick="deleteLast()">⌫</button>
+            <button onclick="appendValue('%')">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+            
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+            
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="toggleSign()">±</button>
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+
+        <div class="footer">
+            Geliştirici: <a href="https://github.com/aerayalkan" target="_blank" rel="noopener">Ahmet Eray Alkan</a>
+        </div>
+    </div>
+
+    <script>
+        let currentValue = '0';
+        let previousValue = '';
+        let operation = null;
+        let shouldResetScreen = false;
+        let history = [];
+
+        const currentDisplay = document.getElementById('current');
+        const historyDisplay = document.getElementById('history');
+
+        function updateDisplay() {
+            currentDisplay.textContent = formatNumber(currentValue);
+            currentDisplay.classList.toggle('small', currentValue.length > 10);
+            
+            if (operation && previousValue) {
+                const opSymbol = { '*': '×', '/': '÷', '+': '+', '-': '−' }[operation] || operation;
+                historyDisplay.textContent = `${formatNumber(previousValue)} ${opSymbol}`;
+            } else {
+                historyDisplay.textContent = '';
+            }
+        }
+
+        function formatNumber(num) {
+            if (num.includes('.') || num.length > 15) return num;
+            return parseFloat(num).toLocaleString('tr-TR');
+        }
+
+        function appendValue(value) {
+            if (shouldResetScreen) {
+                currentValue = '';
+                shouldResetScreen = false;
+            }
+            if (value === '.' && currentValue.includes('.')) return;
+            if (currentValue === '0' && value !== '.') {
+                currentValue = value;
+            } else if (currentValue.replace(/[^0-9]/g, '').length < 15) {
+                currentValue += value;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operation !== null && !shouldResetScreen) calculate();
+            operation = op;
+            previousValue = currentValue;
+            shouldResetScreen = true;
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (operation === null || shouldResetScreen) return;
+            
+            const prev = parseFloat(previousValue);
+            const curr = parseFloat(currentValue);
+            let result;
+
+            switch (operation) {
+                case '+': result = prev + curr; break;
+                case '-': result = prev - curr; break;
+                case '*': result = prev * curr; break;
+                case '/': result = curr !== 0 ? prev / curr : 'Hata'; break;
+                default: return;
+            }
+
+            const historyEntry = `${previousValue} ${operation} ${currentValue} = ${result}`;
+            history.unshift(historyEntry);
+
+            currentValue = result === 'Hata' ? 'Hata' : String(parseFloat(result.toFixed(10)));
+            operation = null;
+            previousValue = '';
+            shouldResetScreen = true;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentValue = '0';
+            previousValue = '';
+            operation = null;
+            shouldResetScreen = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentValue.length === 1 || currentValue === 'Hata') {
+                currentValue = '0';
+            } else {
+                currentValue = currentValue.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            if (currentValue !== '0' && currentValue !== 'Hata') {
+                currentValue = currentValue.startsWith('-') 
+                    ? currentValue.slice(1) 
+                    : '-' + currentValue;
+                updateDisplay();
+            }
+        }
+
+        function setMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('scientificButtons').classList.toggle('show', mode === 'scientific');
+        }
+
+        function scientific(func) {
+            const num = parseFloat(currentValue);
+            let result;
+
+            switch (func) {
+                case 'sin': result = Math.sin(num * Math.PI / 180); break;
+                case 'cos': result = Math.cos(num * Math.PI / 180); break;
+                case 'tan': result = Math.tan(num * Math.PI / 180); break;
+                case 'sqrt': result = Math.sqrt(num); break;
+                case 'pow2': result = Math.pow(num, 2); break;
+                case 'pow3': result = Math.pow(num, 3); break;
+                case 'log': result = Math.log10(num); break;
+                case 'ln': result = Math.log(num); break;
+                default: return;
+            }
+
+            currentValue = String(parseFloat(result.toFixed(10)));
+            shouldResetScreen = true;
+            updateDisplay();
+        }
+
+        // Klavye desteği
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendValue(e.key);
+            else if (e.key === '.') appendValue('.');
+            else if (e.key === '+') appendOperator('+');
+            else if (e.key === '-') appendOperator('-');
+            else if (e.key === '*') appendOperator('*');
+            else if (e.key === '/') { e.preventDefault(); appendOperator('/'); }
+            else if (e.key === 'Enter' || e.key === '=') calculate();
+            else if (e.key === 'Escape') clearAll();
+            else if (e.key === 'Backspace') deleteLast();
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
